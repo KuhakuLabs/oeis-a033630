@@ -1,5 +1,7 @@
 # Concentration of subset sums of divisors
 
+[![DOI](https://zenodo.org/badge/github/1505994911.svg)](https://doi.org/10.5281/zenodo.25530433)
+
 **Takuma Hasegawa** · [Paper (PDF)](paper/oeis-a033630.pdf) · [TeX source](paper/oeis-a033630.tex) · [Reading guide](proofs/README.md)
 
 How many subsets of the positive divisors of an integer $n$ have sum $n$?
