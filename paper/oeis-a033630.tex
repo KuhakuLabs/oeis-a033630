@@ -1,0 +1,402 @@
+\documentclass[10pt,a4paper]{article}
+% Keep the PDF independent of the build date and working directory.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+% Supply Unicode text for extensible symbols and the tail of \mapsto.
+\ifdefined\pdfglyphtounicode
+  \begingroup
+    \let\setglyph\pdfglyphtounicode
+    \def\pdfglyphtounicode#1{\setglyph{tfm:lmex10/#1}}
+    \InputIfFileExists{glyphtounicode-cmex.tex}{}{}
+    \pdfglyphtounicode{vextendsingle}{007C}
+    \pdfglyphtounicode{vextenddouble}{2016}
+  \endgroup
+  \pdfglyphtounicode{mapsto}{007C}
+\fi
+\usepackage[hmargin=20mm,top=18mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{mathtools,graphicx,etoolbox,microtype}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksdepth=2,
+ pdfauthor={Takuma Hasegawa},pdflinkmargin=.45pt]{hyperref}
+\pagestyle{plain}
+\setcounter{secnumdepth}{2}
+\allowdisplaybreaks[2]
+\widowpenalty=9000
+\clubpenalty=9000
+\setlength{\emergencystretch}{1em}
+\setlength{\lineskiplimit}{1pt}
+\raggedbottom
+\patchcmd{\section}{3.5ex}{2.75ex}{}{}
+\patchcmd{\section}{2.3ex}{1.55ex}{}{}
+\patchcmd{\subsection}{3.25ex}{2.25ex}{}{}
+\patchcmd{\subsection}{1.5ex}{1.1ex}{}{}
+\patchcmd{\paragraph}{3.25ex}{1.4ex}{}{}
+\makeatletter
+\apptocmd{\@listI}{%
+  \topsep=5pt plus 2pt minus 1pt
+  \parsep=2pt plus 1pt minus 1pt
+  \itemsep=\parsep}{}{}
+\makeatother
+\apptocmd{\normalsize}{%
+  \abovedisplayskip=7pt plus 2pt minus 3pt
+  \belowdisplayskip=\abovedisplayskip}{}{}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\pdd}{p_{\mathrm{dd}}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+
+\title{Concentration of subset sums of divisors}
+\hypersetup{pdftitle={Concentration of subset sums of divisors}}
+\author{Takuma Hasegawa}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $d$ be the number of positive divisors of $n$ and $L=\log d$.
+We prove that, as $d\to\infty$, the number of subsets of these
+divisors with any prescribed sum is at most
+\[
+ 2^d\exp\left[-\left(\frac{1}{\log 2}-o(1)\right)L\log L\right].
+\]
+The constant $\frac{1}{\log 2}$ is sharp for the
+maximum over sums. We also show that a generalised arithmetic progression
+of bounded rank and size polynomial in $d$ contains at most $d^{o(1)}$
+divisors of $n$. We use successive congruences at the prime factors of
+$n$, choosing the layers of equal valuation by following a branch of
+the tree of divisor exponents.
+\end{abstract}
+
+\numberwithin{equation}{section}
+\section{Introduction}
+For $n\ge1$ put $D(n)=\{a\in\Z_{>0}:a\mid n\}$, $d=|D(n)|$ and
+$L=\log d$. We use natural logarithms. For a finite set $A$ of integers put
+\[
+ S_A=\sum_{a\in A}\xi_a a,\qquad
+ \rho(A)=\max_{t\in\Z}\Prob(S_A=t),
+\]
+where the $\xi_a$ are independent and uniform on $\{0,1\}$.
+The number $\pdd(n)$ of partitions of $n$ into distinct divisors of $n$
+(\href{https://oeis.org/A033630}{OEIS A033630}) is $2^d\Prob(S_{D(n)}=n)$.
+Lebowitz-Lockard and Vandehey \cite[pp.~655--656]{LV} give the bound
+$O\bigl(2^d d^{-\tfrac{3}{2}}\bigr)$ and ask about the additive structure of $D(n)$.
+
+\begin{theorem}\label{thm:full}
+Uniformly as $d\to\infty$,
+\begin{equation}\label{eq:full}
+ 2^{-d}\pdd(n)\le \rho(D(n))
+ \le \exp\left[-\left(\frac{1}{\log 2}-o(1)\right)L\log L\right].
+\end{equation}
+For $n$ the product of the first $k$ primes,
+\[
+ -\log\rho(D(n))\sim\frac{L\log L}{\log 2}
+ \qquad(k\to\infty).
+\]
+\end{theorem}
+
+In particular \eqref{eq:full} gives $\pdd(n)=o(2^d d^{-C})$ for every fixed $C>0$ as $d\to\infty$.
+Sharpness concerns the maximum over targets. The argument giving the lower
+bound does not specify the target $n$.
+
+\subsection{Divisors in progressions}
+To study progressions we need a bound which persists on passing to
+a subset of $D(n)$. We allow the deletion of all but $d^\delta$ divisors.
+
+\begin{theorem}\label{thm:subset}
+Fix $0<\delta\le1$. There exists $c_\delta>0$ such that for all sufficiently
+large $d$ and every $A\subseteq D(n)$ with $|A|\ge d^\delta$,
+\begin{equation}\label{eq:subset}
+ \rho(A)\le \exp(-c_\delta L\log L).
+\end{equation}
+\end{theorem}
+
+A generalised arithmetic progression (GAP) of rank $r$ in $\mathbb R$ is a set
+\[
+ Q=\left\{x_0+\sum_{j=1}^r z_jx_j:
+        z_j\in\Z,\ 0\le z_j<M_j\right\}
+\]
+with positive integral $M_j$. We allow more than one representation.
+
+\begin{corollary}\label{cor:gap}
+Fix $R\in\Z_{\ge0}$, $B>0$ and $0<\delta\le1$.
+For all sufficiently large $d$, every GAP $Q$ of rank at most $R$
+and cardinality at most $d^B$ satisfies $|D(n)\cap Q|<d^\delta$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gap} from \eqref{eq:subset}]
+Put $A=D(n)\cap Q$. Discard zero generators. Varying just one coordinate
+gives $M_j\le|Q|$ for every remaining generator.
+Choose a representation for each element of $A$. A subset sum uses at most
+$d$ copies of $x_0$ and between $0$ and $d(M_j-1)$ copies of $x_j$.
+Thus the number of possible sums is at most
+\[
+ (d+1)\prod_{j=1}^r(1+d(M_j-1))\le(d+1)(1+d^{B+1})^R.
+\]
+It is at least $\frac{1}{\rho(A)}$, which for $|A|\ge d^\delta$ would exceed this
+polynomial for large $d$ by Theorem~\ref{thm:subset}.
+\end{proof}
+
+This quantifies the question in \cite[pp.~655--656]{LV}.
+Without a size bound, a single progression $1,\ldots,n$ suffices.
+Fix $B>0$ and let $m(d)=d^{o(1)}$. Any union of at most $m(d)$ ordinary
+progressions of length at most $d^B$ contains at most $d^{o(1)}$ divisors.
+Indeed, fix $\varepsilon>0$ and put $\alpha=\min\{\frac{\varepsilon}{2},1\}$.
+For large $d$, $m(d)\le d^\alpha$. Corollary~\ref{cor:gap} with $R=1$
+and $\delta=\alpha$ gives fewer than $d^\alpha$ divisors per progression,
+hence fewer than $d^{2\alpha}\le d^\varepsilon$ in the union.
+The threshold depends on $B,\varepsilon$ and the function $m$, uniformly
+over the progressions and all $n$ with $d$ divisors.
+
+The scale comes from Nguyen and Vu \cite[Theorem~2.1]{NV}.
+For fixed $C>0$ and $0<\varepsilon<1$, if $\rho(D(n))\ge d^{-C}$,
+their theorem places all but at most $\varepsilon d$ divisors in a
+proper symmetric GAP of rank $r=O_{C,\varepsilon}(1)$ and size
+$O_{C,\varepsilon}\bigl(\rho(D(n))^{-1}d^{-\tfrac{r}{2}}\bigr)$.
+Indeed the signed sum is $2S_{D(n)}-\sum_{a\in D(n)}a$ and has the same
+maximum point probability. Corollary~\ref{cor:gap} rules out this conclusion
+for large $d$. Our proofs below are independent of the inverse theorem.
+
+\subsection{Successive congruences}
+A prescribed sum fixes the residue modulo $p$ of the contribution
+from divisors prime to $p$. Once we choose these divisors, we divide
+the remaining terms by $p$ and repeat. Section~\ref{sec:mod} bounds
+the cost of each congruence in terms of the number of available terms.
+For \eqref{eq:full} we keep the small prime factors in reserve until
+we have removed all the larger ones (Section~\ref{sec:full}).
+For \eqref{eq:subset} the available divisors may occupy very few
+exponents of a given prime. In Section~\ref{sec:subset} we choose a
+branch at each prime so that the decrease in the logarithm of its size
+forces many congruences along the chosen path.
+
+\section{Modular concentration}\label{sec:mod}
+
+\begin{lemma}\label{lem:mod}
+For a prime $p$ and integers $u_1,\ldots,u_s$ coprime to $p$, $s\ge1$,
+the sum of a uniformly random subset of the indexed terms has probability
+at most
+\[
+ F(p,s)=\min\left\{\frac12,\ \frac1p+\sqrt{\frac{2}{\pi s}}\right\}
+\]
+of attaining any prescribed residue modulo $p$.
+\end{lemma}
+
+\begin{proof}
+Conditioning on all choices but one gives the first bound.
+For the second, the geometric sum formula gives
+\[
+ \mathbf 1_{p\mid y}=\frac{1}{p}\sum_{v=0}^{p-1}\zeta^{vy},
+ \qquad \zeta=\exp\left(\frac{2\pi i}{p}\right).
+\]
+Apply this to the random sum minus the prescribed residue. By independence
+each term contributes a factor of modulus
+\[
+ \left|\frac{1+\zeta^{vu_j}}{2}\right|
+ =\left|\cos\left(\frac{\pi vu_j}{p}\right)\right|=:x_j(v).
+\]
+For each $v$, the arithmetic--geometric mean inequality gives
+$\prod_{j=1}^s x_j(v)\le\frac1s\sum_{j=1}^s x_j(v)^s$.
+By the triangle inequality the probability is at most
+\[
+ \frac1p\sum_{v=0}^{p-1}\prod_{j=1}^s x_j(v)
+ \le \frac1s\sum_{j=1}^s\frac1p\sum_{v=0}^{p-1}x_j(v)^s
+ =\frac1p\sum_{v=0}^{p-1}\left|\cos\left(\frac{\pi v}{p}\right)\right|^s.
+\]
+The equality holds after averaging over $v$. For each $j$, multiplication by
+$u_j$ permutes the residues, and the absolute cosine is unchanged by
+adding a multiple of $\pi$ to its argument.
+For $0\le x<\frac{\pi}{2}$, integrating $\tan x\ge x$ gives
+$\cos x\le \exp\bigl(-\frac{x^2}{2}\bigr)$, also valid at $\frac{\pi}{2}$.
+Pairing $v$ with $p-v$ and comparing a decreasing sum to its integral
+bounds the last average by
+\[
+ \frac1p+\frac2p\int_0^\infty \exp\left(-\frac{s\pi^2 x^2}{2p^2}\right)\,dx
+ =\frac1p+\sqrt{\frac2{\pi s}}. \qedhere
+\]
+\end{proof}
+
+\clearpage
+\begin{lemma}\label{lem:layers}
+Let $A_1,\ldots,A_m$ be disjoint nonempty subsets of $A\subseteq D(n)$.
+For each $i$ assume that some prime $q_i$ and integer $a_i\ge0$ satisfy
+\[
+ v_{q_i}(x)=a_i\quad(x\in A_i),\qquad
+ v_{q_i}(x)>a_i\quad(x\in A_j,\ j>i),
+\]
+where $v_p(x)$ denotes the exponent of $p$ in $x$.
+Then $\rho(A)\le\prod_{i=1}^m F(q_i,|A_i|)$.
+\end{lemma}
+
+\begin{proof}
+Fix a target and reveal the choices outside the listed layers.
+Reveal the layers in order. After layer $i$, the running sum must agree
+with the target modulo $q_i^{a_i+1}$, since every later term is divisible
+by this power. For any history before layer $i$, the difference between
+the target and the running sum must be divisible by $q_i^{a_i}$.
+If it is, divide the difference and the layer by $q_i^{a_i}$.
+Lemma~\ref{lem:mod} bounds the conditional probability of the resulting
+congruence modulo $q_i$. Otherwise the probability is zero.
+Iterating the bounds for these necessary events and averaging over
+the outside choices proves the claim.
+\end{proof}
+
+\section{The full divisor set}\label{sec:full}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+Write $M(n)=\rho(D(n))$. For $p\mid n$ prime, decompose the divisors
+into $N$ terms coprime to $p$ and the set $pD\bigl(\frac{n}{p}\bigr)$. The sum is $X+pY$
+with independent parts. For a target $t$, we need $X\equiv t\bmod p$,
+and each such $X$ fixes the required value of $Y$. Hence
+\[
+ M(n)\le F(p,N)M\left(\frac{n}{p}\right).
+\]
+Let $\Omega$ count prime factors of $n$ with multiplicity.
+If $\Omega\ge3L\log L$, iterating the factor $\frac{1}{2}$ suffices since
+$M(1)=\frac{1}{2}$ and $3\log 2>\frac{1}{\log 2}$.
+
+Otherwise let $k$ be the number of distinct prime factors.
+As $d\le(1+\Omega)^k$, for large $L$ we have
+\[
+ k\ge\frac{L}{\log(1+\Omega)}>s,\qquad
+ s=\left\lfloor\frac{L}{(\log L)^2}\right\rfloor.
+\]
+Let $m$ be the product of the smallest $s$ distinct prime factors of $n$,
+each raised to its full exponent in $n$.
+Then $2^s\le |D(m)|\le(1+\Omega)^s$ and $\log|D(m)|=o(L)$.
+Put $q=\frac{n}{m}$ and remove the prime factors of $q$ one at a time,
+with multiplicity. Each time $p>s$ and $N\ge2^s$ since all of $D(m)$
+remains available. For large $L$ the bound per step and the number $J$
+of steps satisfy
+\[
+ F(p,N)\le \frac{1}{s}+\frac{1}{\sqrt{2^s}}\le\frac{2}{s},
+ \qquad 2^J\ge |D(q)|=\frac{d}{|D(m)|},
+\]
+where the equality uses coprimality of $m$ and $q$.
+Since $\log\bigl(\frac{s}{2}\bigr)\sim\log L$ and $M(m)\le1$, we obtain
+\[
+ -\log M(n)\ge J\log\left(\frac{s}{2}\right)
+ \ge\left(\frac{1}{\log 2}-o(1)\right)L\log L.
+\]
+
+For sharpness take $n$ the product of the first $k$ primes.
+The $k$th prime is $O(k\log k)$. Indeed, writing $\pi(x)$ for the prime
+counting function, we have for every integer $u\ge1$
+\[
+ \frac{4^u}{2u+1}\le\binom{2u}{u}\le(2u)^{\pi(2u)}.
+\]
+The central coefficient is at least the average of the $2u+1$ coefficients. Counting multiples in factorials gives
+\[
+ a_p:=v_p\left(\binom{2u}{u}\right)
+ =\sum_{j\ge1}\left(\left\lfloor\frac{2u}{p^j}\right\rfloor
+ -2\left\lfloor\frac{u}{p^j}\right\rfloor\right)
+\]
+for each prime $p$. Each summand is zero or one and vanishes for $p^j>2u$.
+Thus $a_p\le\lfloor\log_p(2u)\rfloor$, so $p^{a_p}\le2u$.
+Multiplying over $p\le2u$ gives the upper bound.
+Taking $u=\lceil2k\log k\rceil$ gives
+\[
+ \pi(2u)\ge\frac{u\log4-\log(2u+1)}{\log(2u)}\ge k
+ \qquad\text{for large }k.
+\]
+Thus $\log n\le k(\log k+O(\log\log k))$.
+All sums are integers in $[0,nd]$, so $M(n)\ge\frac{1}{nd+1}$.
+Combining this with \eqref{eq:full} and $L=k\log 2$ gives
+\[
+ \left(\frac{1}{\log 2}-o(1)\right)L\log L
+ \le -\log M(n)\le\log(nd+1)
+ \le (1+o(1))k\log k
+ =\left(\frac{1}{\log 2}+o(1)\right)L\log L.
+\]
+This proves sharpness for the maximum over targets only.
+\end{proof}
+
+\clearpage
+\section{Subsets of divisors}\label{sec:subset}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subset}]
+Write $n=\prod_{i=1}^k p_i^{e_i}$ for distinct primes $p_i$ and put
+$m_i=e_i+1$. Then $\prod_i m_i=d$ and $k\le \frac{L}{\log 2}$.
+We construct layers as in Lemma~\ref{lem:layers} by fixing exponents
+one at a time. The aim is to retain enough elements for future steps
+while setting aside many layers at smaller exponents.
+
+Start with $A$ and put
+\[
+ \eta=\frac{\delta}{4},\qquad \gamma=\frac{\delta}{32}.
+\]
+Process the coordinates in order. Stop if the current size $S$ is less
+than $d^{2\eta}$. Otherwise, at coordinate $i$ split the current set
+by the exponent of $p_i$. Discard empty branches.
+If $m_i<d^\eta$, also discard branches of size less than
+$\frac{\gamma S}{m_i}$. The surviving branches have total size at least
+$(1-\gamma)S$. Index them by $h=0,1,\ldots$ in order of increasing
+exponent and give them weights
+\[
+ w_0=1-\gamma,\qquad w_h=\frac{\gamma}{h(h+1)}\quad(h\ge1).
+\]
+Since $\sum_{h\ge0}w_h=1$, some branch $h_i$ has size
+$S'\ge(1-\gamma)w_{h_i}S$.
+Record each of the $h_i$ earlier surviving branches as a separate layer
+in order. Continue with branch $h_i$ alone.
+Every later layer has larger $p_i$-exponent than each layer just recorded,
+as required in Lemma~\ref{lem:layers}.
+The process stops after at most $k$ steps because fixing every exponent
+leaves at most one divisor.
+
+Put $K=2-\frac{\log\gamma}{\log 2}$. At every step,
+\[
+ \log\left(\frac{S}{S'}\right)\le 4\gamma+K\log(1+h_i)
+\]
+by $-\log(1-\gamma)\le2\gamma$ and $h(h+1)\le(h+1)^2$.
+The total log decrease exceeds $\frac{\delta L}{2}$.
+Since $k\le\frac{L}{\log 2}$ and $\log 2>\frac12$, we have
+\[
+ 4\gamma k=\frac{\delta k}{8}
+ \le\frac{\delta L}{8\log 2}<\frac{\delta L}{4}.
+\]
+Hence over the processed coordinates
+\[
+ \sum_i \log(1+h_i)\ge bL,\qquad b=\frac{\delta}{4K}.
+\]
+Call a coordinate exceptional if $p_i<\sqrt L$ or $m_i\ge d^\eta$.
+There are at most $\sqrt L$ primes below $\sqrt L$. If $t$ coordinates
+satisfy $m_i\ge d^\eta$, then $d\ge d^{\eta t}$. Hence the number of
+exceptional coordinates is at most
+\[
+ E=\sqrt L+\frac{4}{\delta}.
+\]
+
+If the other coordinates contribute at least $\frac{bL}{2}$ to the sum, they
+give at least $\frac{bL}{2}$ layers since $h\ge\log(1+h)$.
+Each has size at least $\gamma d^\eta$, so its factor in
+Lemma~\ref{lem:layers} is at most
+\[
+ \frac{1}{\sqrt L}+\frac{1}{\sqrt{\gamma d^\eta}}
+ \le \frac{1}{\sqrt[4]{L}} \qquad\text{for large }L.
+\]
+Otherwise some exceptional coordinate has
+\[
+ h_i\ge\exp\left(\frac{bL}{2E}\right)-1\ge L\log L
+\]
+for large $L$, and each of its layers contributes at most $\frac{1}{2}$.
+Lemma~\ref{lem:layers} now gives the claim with
+\[
+ c_\delta=\min\left\{\frac{b}{8},\log 2\right\}. \qedhere
+\]
+\end{proof}
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{LV24}
+\small\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem[LV24]{LV} N.~Lebowitz-Lockard and J.~Vandehey,
+\href{https://doi.org/10.7546/nntdm.2024.30.3.654-661}{On the number of
+partitions of a number into distinct divisors},
+\emph{Notes Number Theory Discrete Math.} \textbf{30} (2024), 654--661.
+\bibitem[NV11]{NV} H.~Nguyen and V.~Vu,
+\href{https://arxiv.org/abs/1004.3967}{Optimal inverse Littlewood--Offord theorems},
+\emph{Adv. Math.} \textbf{226} (2011), 5298--5319.
+\end{thebibliography}
+\end{document}

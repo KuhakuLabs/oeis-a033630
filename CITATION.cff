@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you cite this proof or repository, please use the metadata below."
+authors:
+- family-names: "Hasegawa"
+  given-names: "Takuma"
+  orcid: "https://orcid.org/0009-0003-1587-4050"
+title: "Concentration of subset sums of divisors"
+version: 1.0.0
+date-released: 2026-12-22
+license: Apache-2.0
+url: "https://github.com/KuhakuLabs/oeis-a033630"
